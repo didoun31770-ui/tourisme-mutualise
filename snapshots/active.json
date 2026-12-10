@@ -1,5 +1,14 @@
 [
   {
+    "tag": "snapshot-05ae21cba7b5e0a2fa5ba238740de733e0f437694444a1afaa33e21bb2afbd7f",
+    "sha256": "05ae21cba7b5e0a2fa5ba238740de733e0f437694444a1afaa33e21bb2afbd7f",
+    "counts": {
+      "ispagnac": 6781,
+      "jalberterie": 9225,
+      "savignac": 5628
+    }
+  },
+  {
     "tag": "snapshot-bf724ee66f513ee9761a1ff8436498c257d96aee6fb77e4ecaf790a011e76c90",
     "sha256": "bf724ee66f513ee9761a1ff8436498c257d96aee6fb77e4ecaf790a011e76c90",
     "counts": {
