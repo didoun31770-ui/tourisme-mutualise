@@ -17,3 +17,5 @@ DT-017-D : constructeur SQLite staging tools/build_staging.py et workflow stagin
 DT-017-D : CI 48639372857 réussie, 21334 variantes, 0 conflit, SQLite 305033216 octets. Construction temporaire validée. Export territorial, stockage durable et restauration restent à réaliser. Ne pas publier de médias sans droits vérifiés. https://github.com/didoun31770-ui/tourisme-mutualise/actions/runs/48639372857
 
 DT-017-D : export_verify.py et workflow commit 9d4aad6edb083c34046cfff66ba2fe2ecb486503. Reconstruction depuis SQLite en lecture seule, segmentation avec outil historique épinglé, comparaison de tous les JSON et chemins, audit final. CI à vérifier. Pas de publication ni stockage permanent ; prochaine étape sauvegarde et restauration après validation.
+
+DT-017-D : CI 48639754099 réussie, 21661 fichiers JSON identiques sémantiquement (6790 Ispagnac, 9234 Jalberterie, 5637 Savignac). DT-017-F : workflow b39ac9e10c55b69e7d4070095bacb4f617918018 ajoute compression gzip, SHA256, restauration et comparaison binaire puis reconstruction JSON. Test à vérifier. Pas encore de stockage durable ni simulation de panne réseau réelle ; aucune modification des sites.
