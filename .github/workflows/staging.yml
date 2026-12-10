@@ -39,3 +39,8 @@ jobs:
           wc -c tourism.sqlite.gz
           cd "$GITHUB_WORKSPACE"
           python3 tools/export_verify.py "$RUNNER_TEMP/restored/tourism.sqlite" "$RUNNER_TEMP/restored-exports" source/data/tourisme-index-60 source/tools/datatourisme_segment.py
+      - name: Autonomous restoration without source checkout or network
+        run: |
+          mv source "$RUNNER_TEMP/source-reference"
+          sudo unshare --net -- python3 tools/export_verify.py "$RUNNER_TEMP/restored/tourism.sqlite" "$RUNNER_TEMP/offline-exports"
+          diff -qr "$RUNNER_TEMP/restored-exports" "$RUNNER_TEMP/offline-exports"
