@@ -1,0 +1,24 @@
+name: SQLite staging validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/staging.yml'
+      - 'tools/build_staging.py'
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Build and verify staging
+        run: |
+          python3 -m py_compile tools/build_staging.py
+          python3 tools/build_staging.py source/data/tourisme-index-60 "$RUNNER_TEMP/tourism.sqlite" "$(git -C source rev-parse HEAD)"
