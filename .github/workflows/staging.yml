@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/staging.yml'
       - 'tools/build_staging.py'
+      - 'tools/export_verify.py'
 permissions:
   contents: read
 jobs:
@@ -22,3 +23,7 @@ jobs:
         run: |
           python3 -m py_compile tools/build_staging.py
           python3 tools/build_staging.py source/data/tourisme-index-60 "$RUNNER_TEMP/tourism.sqlite" "$(git -C source rev-parse HEAD)"
+      - name: Rebuild and compare exports
+        run: |
+          python3 -m py_compile tools/export_verify.py
+          python3 tools/export_verify.py "$RUNNER_TEMP/tourism.sqlite" "$RUNNER_TEMP/exports" source/data/tourisme-index-60 source/tools/datatourisme_segment.py
