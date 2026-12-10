@@ -1,0 +1,53 @@
+name: Durable snapshot bootstrap
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/backup-bootstrap.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tourism-snapshot-store
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Build and verify initial snapshot
+        run: |
+          python3 tools/build_staging.py source/data/tourisme-index-60 "$RUNNER_TEMP/tourism.sqlite" "$(git -C source rev-parse HEAD)"
+          python3 tools/export_verify.py "$RUNNER_TEMP/tourism.sqlite" "$RUNNER_TEMP/exports" source/data/tourisme-index-60
+          mkdir "$RUNNER_TEMP/snapshot"
+          cd "$RUNNER_TEMP/snapshot"
+          gzip -n -c ../tourism.sqlite > tourism.sqlite.gz
+          sha256sum tourism.sqlite.gz > SHA256SUMS
+      - name: Persist and download verified snapshot
+        run: |
+          cd "$RUNNER_TEMP/snapshot"
+          tag="snapshot-$(cut -c1-64 SHA256SUMS)"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" tourism.sqlite.gz SHA256SUMS --target "$GITHUB_SHA" --title "Verified tourism snapshot" --notes "Initial snapshot from existing public territorial exports; no image files." --latest=false
+          fi
+          mkdir "$RUNNER_TEMP/download"
+          gh release download "$tag" --dir "$RUNNER_TEMP/download"
+          cd "$RUNNER_TEMP/download"
+          sha256sum -c SHA256SUMS
+          cmp tourism.sqlite.gz ../snapshot/tourism.sqlite.gz
+          gzip -dc tourism.sqlite.gz > restored.sqlite
+          cmp restored.sqlite ../tourism.sqlite
+          echo "Verified persistent release: $tag"
+      - name: Restore downloaded backup offline
+        run: |
+          mv source "$RUNNER_TEMP/source-reference"
+          sudo unshare --net -- python3 tools/export_verify.py "$RUNNER_TEMP/download/restored.sqlite" "$RUNNER_TEMP/download-exports"
+          diff -qr "$RUNNER_TEMP/exports" "$RUNNER_TEMP/download-exports"
