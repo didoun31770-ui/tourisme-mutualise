@@ -1,0 +1,45 @@
+name: Publish tourism data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-pages.yml'
+  workflow_run:
+    workflows: ["Daily tourism refresh"]
+    types: [completed]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: tourism-snapshot-store
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Restore and verify public exports
+        run: |
+          python3 tools/remote_restore.py snapshots/active.json "$RUNNER_TEMP/public.sqlite"
+          mkdir -p public/data
+          sudo unshare --net -- python3 tools/export_verify.py "$RUNNER_TEMP/public.sqlite" public/data/tourisme-index-60
+          cp snapshots/active.json public/snapshots.json
+          touch public/.nojekyll
+          printf '%s\n' 'Tourisme mutualisé — données DATAtourisme' > public/index.html
+          python3 tools/audit.py public/data/tourisme-index-60
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deploy
