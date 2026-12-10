@@ -4,14 +4,14 @@
 |---|---|---|---|
 | DT-017-A | Haute | Réalisé | Initialiser dépôt et registres |
 | DT-017-B | Haute | Test réussi | Audit des données existantes 60 km, UUID et volumes |
-| DT-017-C | Haute | En cours | Audit médias, droits, liens et doublons |
+| DT-017-C | Basse | Reporté | Photothèque Drive 2 Go, audit approfondi et acquisition |
 | DT-017-D | Haute | Test réussi | Base normalisée et exports compatibles V9.9.1 |
 | DT-017-E | Haute | À faire | Collecte quotidienne en staging et promotion contrôlée |
 | DT-017-F | Haute | En cours | Sauvegarde, restauration et simulation de panne |
 | DT-018 | Haute | À faire | Vérifier spécifications API 2027 et isoler adaptateur |
 | DT-008 | Haute | À faire | Moteur unique, héritage graphique et intégration trois sites |
 
-Aucun test ni validation utilisateur de la nouvelle infrastructure à ce stade.
+Tests techniques SQLite, export et restauration réussis ; intégration production non validée.
 
 ## Audit initial — 10 décembre 2026
 CI 48638272711 réussie : https://github.com/didoun31770-ui/tourisme-mutualise/actions/runs/48638272711. Source figée pour cet audit : ispagnac-demo f9ff9ba0460e95d1598913073f0d1c3c218eb964. 21634 entrées, 21334 UUID uniques, 300 partagés, 210684465 octets, 92805 références médias, 90674 URL uniques, 87163 références créditées, aucun indicateur de droits vérifiés. Contrôles UUID, chemins internes et anti-encodage des détails réussis. Pas de téléchargement, ni contrôle HTTP distant, ni validation juridique. Prochaine étape : construire une base SQLite de staging à partir des exports existants, conserver les variantes territoriales et la provenance, vérifier conflits UUID et compatibilité des exports avant toute publication. Audit média complémentaire à faire. Aucune modification Ispagnac.
@@ -33,3 +33,6 @@ Orientations validées par utilisateur : collecte intégrale quotidienne sous r�
 Décision utilisateur photothèque : plafond initial 2 Go (2000000000 octets), aucune limite arbitraire de photos par site pérenne. Abandon des propositions 1 Go et 3 photos/site. Prioriser couverture des sites, qualité, diversité et droits ; optimiser sans dégradation excessive, dédupliquer, ne pas dépasser le quota. Proposition technique : alerte à 80 et 90 %, pas de suppression automatique des photos existantes sans politique validée. Stockage et droits à vérifier, aucun téléchargement engagé.
 
 Décision utilisateur : photothèque 2 Go sur Google Drive personnel, dossier PHOTOTHÈQUE TOURISTIQUE MUTUALISÉE créé et vérifié. Référence privée conservée hors dépôt public. Les sites continuent à utiliser les URL sources autorisées ; aucun changement de diffusion ni partage public Drive. Préparer catalogue des candidats pérennes, vérifier droits, dédupliquer et tester transfert par petit lot avant acquisition progressive. Aucun fichier photo acquis à ce stade. Hébergement définitif différé.
+
+## Décision de priorité — 10 décembre 2026
+DT-017-C : REPORTÉ à une phase ultérieure sur demande utilisateur. Dossier Drive conservé, quota 2 Go, pas de limite par site, aucun téléchargement. Priorité au moteur/site mutualisé DT-008 et à la continuité DT-017-E/F. Les URL médias sont conservées dans SQLite et les exports ; disponibilité distante non garantie. Finaliser stockage durable des deux versions valides, export autonome, rotation et test de panne avant de déclarer la continuité opérationnelle. Filtrage temporel à implémenter. Aucun changement de site dans cette étape.
