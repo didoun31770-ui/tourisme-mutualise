@@ -32,7 +32,7 @@ jobs:
               manifest=get(prefix+"manifest.json")
               for band in manifest["bands"]:
                   data=get(prefix+band["file"])
-                  assert len(data["records"])==band["count"]
+                  assert isinstance(data,list) and len(data)==band["count"]
               for row in index["records"][::500]:
                   detail=get(prefix+row["detail"])
                   assert detail["fiche"]["uuid"]==row["id"]
