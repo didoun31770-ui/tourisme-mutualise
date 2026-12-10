@@ -1,0 +1,40 @@
+name: Verify public tourism data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/test-publication.yml'
+  workflow_run:
+    workflows: ["Publish tourism data"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live public data
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request
+          base="https://didoun31770-ui.github.io/tourisme-mutualise/"
+          def get(path):
+              req=urllib.request.Request(base+path,headers={"Origin":"https://lajalberterie.fr"})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  assert r.headers.get("Access-Control-Allow-Origin") in ("*","https://lajalberterie.fr"), "CORS unavailable"
+                  return json.load(r)
+          active=get("snapshots.json")[0]
+          for zone,count in active["counts"].items():
+              prefix="data/tourisme-index-60/"+zone+"/"
+              index=get(prefix+"index.json")
+              assert len(index["records"])==count
+              manifest=get(prefix+"manifest.json")
+              for band in manifest["bands"]:
+                  data=get(prefix+band["file"])
+                  assert len(data["records"])==band["count"]
+              for row in index["records"][::500]:
+                  detail=get(prefix+row["detail"])
+                  assert detail["fiche"]["uuid"]==row["id"]
+              print(zone,count,"OK")
+          PY
