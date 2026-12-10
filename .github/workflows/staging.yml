@@ -6,6 +6,7 @@ on:
       - '.github/workflows/staging.yml'
       - 'tools/build_staging.py'
       - 'tools/export_verify.py'
+      - 'tools/rotation.py'
 permissions:
   contents: read
 jobs:
@@ -44,3 +45,31 @@ jobs:
           mv source "$RUNNER_TEMP/source-reference"
           sudo unshare --net -- python3 tools/export_verify.py "$RUNNER_TEMP/restored/tourism.sqlite" "$RUNNER_TEMP/offline-exports"
           diff -qr "$RUNNER_TEMP/restored-exports" "$RUNNER_TEMP/offline-exports"
+      - name: Test two-generation rotation and fallback
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          import gzip, os, shutil
+          from pathlib import Path
+          from rotation import promote, restore
+          root=Path(os.environ["RUNNER_TEMP"])
+          store=root/"rotation-test"
+          db=root/"tourism.sqlite"
+          for i in range(3):
+              p=root/f"candidate-{i}.gz"
+              with db.open("rb") as src, gzip.GzipFile(filename=str(p),mode="wb",mtime=i) as dst:
+                  shutil.copyfileobj(src,dst)
+              entries=promote(store,p)
+          assert len(entries)==2 and len(list(store.glob("*.sqlite.gz")))==2
+          before=(store/"active.json").read_bytes()
+          bad=root/"bad.gz"
+          bad.write_bytes(b"invalid")
+          try: promote(store,bad)
+          except (OSError,ValueError): pass
+          else: raise AssertionError("Invalid candidate accepted")
+          assert (store/"active.json").read_bytes()==before
+          (store/entries[0]["file"]).write_bytes(b"corrupt")
+          restored=root/"fallback.sqlite"
+          assert restore(store,restored)==entries[1]
+          assert restored.read_bytes()==db.read_bytes()
+          print("Rotation, rejected candidate and previous-generation fallback passed")
+          PY
