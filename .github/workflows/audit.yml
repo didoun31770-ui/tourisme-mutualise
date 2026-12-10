@@ -1,0 +1,29 @@
+name: Audit tourism data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit.yml'
+      - 'tools/audit.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: main
+          path: source
+          persist-credentials: false
+      - name: Audit existing exports
+        run: |
+          git -C source rev-parse HEAD
+          python3 -m py_compile tools/audit.py
+          python3 tools/audit.py source/data/tourisme-index-60 | tee audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tourism-audit
+          path: audit.json
