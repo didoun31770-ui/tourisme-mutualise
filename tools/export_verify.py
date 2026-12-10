@@ -1,4 +1,4 @@
-import json,sqlite3,sys,importlib.util
+import json,sqlite3,sys
 from pathlib import Path
 from audit import audit
 
@@ -8,10 +8,20 @@ def write(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(raw,encoding="utf-8")
 
-def export(database,target,source,segment_path):
-    spec=importlib.util.spec_from_file_location("segment",segment_path)
-    mod=importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+def segment(base,meta,rows):
+    bands={n:[] for n in (5,10,20,30,40,50,60)}
+    for row in rows:
+        d=row["location"]["distanceKm"]
+        if not 0<=d<=60: raise ValueError("Invalid distance")
+        bands[next(n for n in bands if d<=n)].append(row)
+    manifest={"radiusKm":60,"generated":meta["generated"],"bands":[]}
+    for n,records in bands.items():
+        name=f"band-{n}.json"
+        write(base/name,records)
+        manifest["bands"].append({"maxKm":n,"file":name,"count":len(records),"bytes":(base/name).stat().st_size})
+    write(base/"manifest.json",manifest)
+
+def export(database,target,source=None,segment_path=None):
     target.mkdir(exist_ok=False)
     with sqlite3.connect(database.resolve().as_uri()+"?mode=ro",uri=True) as db:
         for zone in ("ispagnac","jalberterie","savignac"):
@@ -26,7 +36,8 @@ def export(database,target,source,segment_path):
                 rows.append(row)
             rows.sort(key=lambda r:(r["location"]["distanceKm"] if r["location"] else float("inf"),r["id"]))
             write(base/"index.json",{**meta,"records":rows})
-            mod.segment(base)
+            segment(base,meta,rows)
+            if source is None: continue
             original=source/zone
             expected={p.relative_to(original) for p in original.rglob("*.json")}
             actual={p.relative_to(base) for p in base.rglob("*.json")}
