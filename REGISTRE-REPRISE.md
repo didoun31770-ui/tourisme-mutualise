@@ -8,3 +8,6 @@ Reprendre didoun31770-ui/tourisme-mutualise. Lire les deux registres intégralem
 
 ## État
 Initialisation documentaire ; aucune collecte ni migration effectuée.
+
+## Audit initial — 10 décembre 2026
+CI 48638272711 réussie : https://github.com/didoun31770-ui/tourisme-mutualise/actions/runs/48638272711. Source figée pour cet audit : ispagnac-demo f9ff9ba0460e95d1598913073f0d1c3c218eb964. 21634 entrées, 21334 UUID uniques, 300 partagés, 210684465 octets, 92805 références médias, 90674 URL uniques, 87163 références créditées, aucun indicateur de droits vérifiés. Contrôles UUID, chemins internes et anti-encodage des détails réussis. Pas de téléchargement, ni contrôle HTTP distant, ni validation juridique. Prochaine étape : construire une base SQLite de staging à partir des exports existants, conserver les variantes territoriales et la provenance, vérifier conflits UUID et compatibilité des exports avant toute publication. Audit média complémentaire à faire. Aucune modification Ispagnac.
