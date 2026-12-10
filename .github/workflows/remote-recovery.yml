@@ -1,0 +1,41 @@
+name: Remote recovery validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/remote-recovery.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tourism-snapshot-store
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover active snapshot and create redundant initial copy
+        run: |
+          python3 tools/remote_restore.py snapshots/active.json "$RUNNER_TEMP/active.sqlite"
+          gzip -1 -n -c "$RUNNER_TEMP/active.sqlite" > "$RUNNER_TEMP/redundant.gz"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git rebase origin/main
+          python3 tools/remote_rotation.py "$RUNNER_TEMP/redundant.gz"
+      - name: Simulate inaccessible active release without damaging production
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          entries=json.loads(Path("snapshots/active.json").read_text())
+          assert len(entries)==2
+          entries[0]["tag"]="nonexistent-simulated-release"
+          (Path(os.environ["RUNNER_TEMP"])/"failure.json").write_text(json.dumps(entries))
+          PY
+          python3 tools/remote_restore.py "$RUNNER_TEMP/failure.json" "$RUNNER_TEMP/fallback.sqlite"
+          cmp "$RUNNER_TEMP/active.sqlite" "$RUNNER_TEMP/fallback.sqlite"
+          sudo unshare --net -- python3 tools/export_verify.py "$RUNNER_TEMP/fallback.sqlite" "$RUNNER_TEMP/fallback-exports"
