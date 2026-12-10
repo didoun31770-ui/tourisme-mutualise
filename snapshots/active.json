@@ -1,0 +1,11 @@
+[
+  {
+    "tag": "snapshot-bf724ee66f513ee9761a1ff8436498c257d96aee6fb77e4ecaf790a011e76c90",
+    "sha256": "bf724ee66f513ee9761a1ff8436498c257d96aee6fb77e4ecaf790a011e76c90",
+    "counts": {
+      "ispagnac": 6781,
+      "jalberterie": 9225,
+      "savignac": 5628
+    }
+  }
+]
