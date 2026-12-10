@@ -36,3 +36,5 @@ Décision utilisateur : photothèque 2 Go sur Google Drive personnel, dossier PH
 
 ## Décision de priorité — 10 décembre 2026
 DT-017-C : REPORTÉ à une phase ultérieure sur demande utilisateur. Dossier Drive conservé, quota 2 Go, pas de limite par site, aucun téléchargement. Priorité au moteur/site mutualisé DT-008 et à la continuité DT-017-E/F. Les URL médias sont conservées dans SQLite et les exports ; disponibilité distante non garantie. Finaliser stockage durable des deux versions valides, export autonome, rotation et test de panne avant de déclarer la continuité opérationnelle. Filtrage temporel à implémenter. Aucun changement de site dans cette étape.
+
+DT-017-F priorité exclusive jusqu'à clôture : export autonome commit 27433f1c160787655b6a0e9e0c817e5b8643251d ; CI 48643529310 en cours au contrôle. Workflow commit 629cc0e7c5b6496a9210ed7112a423cef16ff56c ajoute restauration sans réseau (unshare) et sans checkout source, comparaison binaire des exports. Tests à confirmer. Stockage durable, rotation, collecte quotidienne et validation navigateur restent à faire. Aucun changement des sites existants.
