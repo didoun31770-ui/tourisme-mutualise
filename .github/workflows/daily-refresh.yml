@@ -1,0 +1,50 @@
+name: Daily tourism refresh
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/daily-refresh.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tourism-snapshot-store
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Full collection (failure leaves active manifest unchanged)
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          test -n "$DATATOURISME_API_KEY" || { echo "::error::DATATOURISME_API_KEY missing in this repository"; exit 1; }
+          for zone in ispagnac jalberterie savignac; do
+            python3 source/tools/datatourisme_collect_radius.py --zone "$zone" --radius 60 --output "$RUNNER_TEMP/raw"
+          done
+          python3 source/tools/datatourisme_index_extended.py --source "$RUNNER_TEMP/raw" --output "$RUNNER_TEMP/index"
+          for zone in ispagnac jalberterie savignac; do
+            python3 source/tools/datatourisme_segment.py "$RUNNER_TEMP/index/$zone"
+          done
+          python3 tools/build_staging.py "$RUNNER_TEMP/index" "$RUNNER_TEMP/candidate.sqlite" "$(git -C source rev-parse HEAD)"
+          python3 tools/export_verify.py "$RUNNER_TEMP/candidate.sqlite" "$RUNNER_TEMP/exports" "$RUNNER_TEMP/index"
+          gzip -n -c "$RUNNER_TEMP/candidate.sqlite" > "$RUNNER_TEMP/candidate.gz"
+      - name: Promote only verified candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git rebase origin/main
+          python3 tools/remote_rotation.py "$RUNNER_TEMP/candidate.gz"
