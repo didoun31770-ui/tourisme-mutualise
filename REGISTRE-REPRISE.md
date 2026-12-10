@@ -50,3 +50,5 @@ DT-017-E/F : première collecte réelle CI 48646671158 réussie après configura
 Publication : workflow publish-pages.yml commit b1053097c4ccca789832ffcb6d546189b7354a09. Restauration depuis Releases, export hors réseau, audit et déploiement GitHub Pages après collecte réussie. Source Pages GitHub Actions à vérifier/configurer ; CI et URL publique non encore validées. Aucun site existant modifié. Prochaine étape : vérifier déploiement, tester navigateur et raccordement sans régression.
 
 Publication Pages : utilisateur a activé GitHub Actions, CI 48650624547 réussie. URL https://didoun31770-ui.github.io/tourisme-mutualise/. Test public HTTP/CORS, index, bandes et échantillon détails workflow test-publication.yml commit 88c452be61f19c1913b6bb09b2e5698297a2af6b ; résultat à confirmer avant raccordement. Aucun changement des sites existants.
+
+CI 48652242040 : HTTP/CORS et premier index accessibles ; erreur du test TypeError car bandes JSON sont des listes, format historique confirmé dans export_verify.py. Correction du test uniquement commit c2463e980e1ae958dd0d65a80ca7badb5fcd57cd. Nouvelle CI à vérifier ; aucune modification des données ou sites.
