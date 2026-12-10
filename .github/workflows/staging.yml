@@ -27,3 +27,15 @@ jobs:
         run: |
           python3 -m py_compile tools/export_verify.py
           python3 tools/export_verify.py "$RUNNER_TEMP/tourism.sqlite" "$RUNNER_TEMP/exports" source/data/tourisme-index-60 source/tools/datatourisme_segment.py
+      - name: Backup and restore without collector
+        run: |
+          mkdir -p "$RUNNER_TEMP/backup" "$RUNNER_TEMP/restored"
+          gzip -c "$RUNNER_TEMP/tourism.sqlite" > "$RUNNER_TEMP/backup/tourism.sqlite.gz"
+          cd "$RUNNER_TEMP/backup"
+          sha256sum tourism.sqlite.gz > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gzip -dc tourism.sqlite.gz > "$RUNNER_TEMP/restored/tourism.sqlite"
+          cmp "$RUNNER_TEMP/tourism.sqlite" "$RUNNER_TEMP/restored/tourism.sqlite"
+          wc -c tourism.sqlite.gz
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/export_verify.py "$RUNNER_TEMP/restored/tourism.sqlite" "$RUNNER_TEMP/restored-exports" source/data/tourisme-index-60 source/tools/datatourisme_segment.py
