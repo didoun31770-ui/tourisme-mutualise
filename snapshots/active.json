@@ -1,20 +1,20 @@
 [
   {
+    "tag": "snapshot-89f8bdbe5195a3b2589cfc70c0c315ca698b1b08aeeb7d6f1f5c654cbca84707",
+    "sha256": "89f8bdbe5195a3b2589cfc70c0c315ca698b1b08aeeb7d6f1f5c654cbca84707",
+    "counts": {
+      "ispagnac": 6703,
+      "jalberterie": 9102,
+      "savignac": 4625
+    }
+  },
+  {
     "tag": "snapshot-681aa591a6db1bdf6a469af5e9b6563109445ab6acb8a5255d5dc962567060e3",
     "sha256": "681aa591a6db1bdf6a469af5e9b6563109445ab6acb8a5255d5dc962567060e3",
     "counts": {
       "ispagnac": 6739,
       "jalberterie": 9157,
       "savignac": 5494
-    }
-  },
-  {
-    "tag": "snapshot-2143a0c3c831bc7151eb568ca72e549b4cd3e78c6b574f8ed89f8481832121c3",
-    "sha256": "2143a0c3c831bc7151eb568ca72e549b4cd3e78c6b574f8ed89f8481832121c3",
-    "counts": {
-      "ispagnac": 6773,
-      "jalberterie": 9214,
-      "savignac": 5505
     }
   }
 ]
