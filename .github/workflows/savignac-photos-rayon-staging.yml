@@ -1,0 +1,33 @@
+name: Savignac - campagne photos et rayon (staging)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: 8c80a559f4f690180bd7f284dcb177bdec3b12f3
+          path: source
+          persist-credentials: false
+      - name: Collecte Savignac uniquement, nouveau centre (aucune publication)
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          test -n "$DATATOURISME_API_KEY" || { echo "::error::Missing DATATOURISME_API_KEY"; exit 1; }
+          python3 source/tools/datatourisme_collect_radius.py --zone savignac --radius 60 --output "$RUNNER_TEMP/fresh"
+      - name: Comparaison géographique et médias
+        env:
+          PYTHONPATH: source/tools
+        run: |
+          python3 tools/compare_savignac_photos.py --oldroot source/data/tourisme-index-60/savignac --fresh "$RUNNER_TEMP/fresh/savignac.json" --output "$RUNNER_TEMP/compare-savignac.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparaison-savignac-photos-rayon
+          path: ${{ runner.temp }}/compare-savignac.json
+          retention-days: 30
