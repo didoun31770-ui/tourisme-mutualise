@@ -58,3 +58,9 @@ Publication Pages : utilisateur a activé GitHub Actions, CI 48650624547 réussi
 CI 48652242040 : HTTP/CORS et premier index accessibles ; erreur du test TypeError car bandes JSON sont des listes, format historique confirmé dans export_verify.py. Correction du test uniquement commit c2463e980e1ae958dd0d65a80ca7badb5fcd57cd. Nouvelle CI à vérifier ; aucune modification des données ou sites.
 
 DT-017 — V9.9.2 publiée Ispagnac : CI après fusion 48654788390 réussie ; capture smartphone utilisateur confirme version, carte et 1471 résultats à 30 km. Validation visuelle initiale uniquement. Reste première collecte déclenchée par cron et chaîne publication automatique ; autres portails non raccordés. Photothèque reportée. Reprise : lire les deux registres des deux dépôts, vérifier exécution cron et publication, traiter anomalies de continuité avant clôture.
+
+## DT-PHOTO-001 — Campagne photographique Savignac-Mona
+Priorité : haute. Statut : audit développé, exécution et validation à faire.
+- Audit indépendant en lecture seule : `tools/audit_photos.py`, workflow manuel `.github/workflows/audit-photos-savignac.yml`.
+- Inventaire des fiches avec/sans médias, URL distinctes, crédits, domaines et échantillon de fiches sans images. Source historique épinglée ; aucun média téléchargé et aucune fiche modifiée.
+- Étapes suivantes : exécuter workflow, examiner résultats, comparer avec l'export courant et le rendu des fiches, puis concevoir la collecte complémentaire par UUID avec contrôles HTTP, droits et dédoublonnage. Ne pas déclencher de téléchargement massif ni publier de photos sans droits vérifiés.
