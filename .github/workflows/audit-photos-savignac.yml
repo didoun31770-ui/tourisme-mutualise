@@ -1,0 +1,24 @@
+name: Audit photos Savignac (lecture seule)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Audit des références médias Savignac (sans téléchargement)
+        run: python3 tools/audit_photos.py --root source/data/tourisme-index-60 --zone savignac --output "$RUNNER_TEMP/audit-photos-savignac.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-photos-savignac
+          path: ${{ runner.temp }}/audit-photos-savignac.json
+          retention-days: 30
