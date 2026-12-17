@@ -1,0 +1,65 @@
+name: Savignac - catalogue candidat et fiches editoriales
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/savignac-catalogue-candidat.yml'
+      - 'tools/stage_savignac_catalogue.py'
+permissions:
+  contents: read
+concurrency:
+  group: savignac-catalogue-staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PYTHONPATH: source/tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: 8c80a559f4f690180bd7f284dcb177bdec3b12f3
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/savignac-renaissance
+          ref: fff47f7a56e0f103936adaaae08b214e6bfe0d68
+          path: editorial
+          persist-credentials: false
+      - name: Tests du script et restauration de la base active uniquement
+        run: |
+          python3 tools/stage_savignac_catalogue.py --self-test
+          jq '.[0:1]' snapshots/active.json > "$RUNNER_TEMP/active.json"
+          python3 tools/remote_restore.py "$RUNNER_TEMP/active.json" "$RUNNER_TEMP/active.sqlite"
+          python3 tools/export_verify.py "$RUNNER_TEMP/active.sqlite" "$RUNNER_TEMP/active-index"
+      - name: Collecte Savignac autour du chateau (sans promotion)
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          test -n "$DATATOURISME_API_KEY"
+          python3 source/tools/datatourisme_collect_radius.py --zone savignac --radius 60 --output "$RUNNER_TEMP/raw"
+      - name: Catalogue candidat, comparaison et controles
+        run: |
+          python3 tools/stage_savignac_catalogue.py \
+            --active "$RUNNER_TEMP/active-index" \
+            --historic source/data/tourisme-index-60/savignac \
+            --raw "$RUNNER_TEMP/raw/savignac.json" \
+            --editorial editorial/data/registre-touristique.json \
+            --output "$RUNNER_TEMP/savignac-candidat" \
+            --revision "active:$(jq -r '.[0].sha256' "$RUNNER_TEMP/active.json"); savignac:$(git -C source rev-parse HEAD); editorial:$(git -C editorial rev-parse HEAD)"
+      - name: Conserver le rapport et le candidat (pas de publication)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: savignac-catalogue-candidat
+          path: |
+            ${{ runner.temp }}/savignac-candidat/
+            ${{ runner.temp }}/raw/savignac.json
+          if-no-files-found: warn
+          retention-days: 30
