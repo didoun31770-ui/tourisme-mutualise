@@ -8,6 +8,7 @@ on:
       - '.github/workflows/daily-refresh.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: tourism-snapshot-store
   cancel-in-progress: false
@@ -26,11 +27,49 @@ jobs:
           ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
           path: source
           persist-credentials: false
+      - name: Reuse the verified Savignac-only candidate once
+        if: github.event_name == 'push' && github.event.head_commit.message == 'DT-PHOTO-001 - promote verified Savignac candidate and persist corrected center'
+        run: |
+          test "$(jq -r '.[0].sha256' snapshots/active.json)" = "63cc88d848779a16996cd76e59eaa5e57086b0b0052494159853bbd355ac7881"
+          gh run download 50031121569 --name savignac-catalogue-candidat --dir "$RUNNER_TEMP/staged"
+          candidate="$RUNNER_TEMP/staged/savignac-candidat/candidate.sqlite.gz"
+          echo "e2b3066ba9c42764230d57bb02d50a8f30adf62a8f67f7837d963f92892a69fc  $candidate" | sha256sum -c -
+          jq '.[0:1]' snapshots/active.json > "$RUNNER_TEMP/approved-active.json"
+          python3 tools/remote_restore.py "$RUNNER_TEMP/approved-active.json" "$RUNNER_TEMP/approved-active.sqlite"
+          gzip -dc "$candidate" > "$RUNNER_TEMP/approved-candidate.sqlite"
+          python3 - <<'PY'
+          import os, sqlite3
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          with sqlite3.connect((tmp/"approved-candidate.sqlite").as_uri()+"?mode=ro",uri=True) as db:
+              assert db.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+              assert not db.execute("PRAGMA foreign_key_check").fetchall()
+              db.execute("ATTACH DATABASE ? AS old",((tmp/"approved-active.sqlite").as_uri()+"?mode=ro",))
+              for zone in ("ispagnac","jalberterie"):
+                  query="SELECT t.id,t.digest,t.index_json,v.detail FROM {schema}.territory t JOIN {schema}.variant v USING(id,digest) WHERE t.zone=? ORDER BY t.id"
+                  assert db.execute(query.format(schema="main"),(zone,)).fetchall()==db.execute(query.format(schema="old"),(zone,)).fetchall(),zone
+              assert db.execute("SELECT count(*) FROM territory WHERE zone='savignac'").fetchone()==(5575,)
+          print("Candidate checks: checksum, database integrity, and both other territories unchanged")
+          PY
+          cp "$candidate" "$RUNNER_TEMP/candidate.gz"
       - name: Full collection (failure leaves active manifest unchanged)
+        if: github.event_name != 'push' || github.event.head_commit.message != 'DT-PHOTO-001 - promote verified Savignac candidate and persist corrected center'
         env:
           DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
         run: |
           test -n "$DATATOURISME_API_KEY" || { echo "::error::DATATOURISME_API_KEY missing in this repository"; exit 1; }
+          # Narrow override on the pinned collector; leave the other zones untouched.
+          python3 - <<'PY'
+          from pathlib import Path
+          for name, old, new in [
+              ("datatourisme_collect_radius.py", '"savignac":(43.52,.98)', '"savignac":(43.48883,1.00875)'),
+              ("datatourisme_index_extended.py", '"savignac": (43.52, .98)', '"savignac": (43.48883, 1.00875)'),
+          ]:
+              path=Path("source/tools")/name
+              content=path.read_text()
+              assert content.count(old)==1, name
+              path.write_text(content.replace(old,new))
+          PY
           for zone in ispagnac jalberterie savignac; do
             python3 source/tools/datatourisme_collect_radius.py --zone "$zone" --radius 60 --output "$RUNNER_TEMP/raw"
           done
@@ -38,7 +77,7 @@ jobs:
           for zone in ispagnac jalberterie savignac; do
             python3 source/tools/datatourisme_segment.py "$RUNNER_TEMP/index/$zone"
           done
-          python3 tools/build_staging.py "$RUNNER_TEMP/index" "$RUNNER_TEMP/candidate.sqlite" "$(git -C source rev-parse HEAD)"
+          python3 tools/build_staging.py "$RUNNER_TEMP/index" "$RUNNER_TEMP/candidate.sqlite" "$(git -C source rev-parse HEAD); savignac-center:43.48883,1.00875"
           python3 tools/export_verify.py "$RUNNER_TEMP/candidate.sqlite" "$RUNNER_TEMP/exports" "$RUNNER_TEMP/index"
           gzip -n -c "$RUNNER_TEMP/candidate.sqlite" > "$RUNNER_TEMP/candidate.gz"
       - name: Promote only verified candidate
