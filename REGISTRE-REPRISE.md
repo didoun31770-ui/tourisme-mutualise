@@ -109,3 +109,7 @@ Workflow `.github/workflows/audit-comparatif-categories.yml` commit 448874247a8c
 
 ### 21/12/2026 — Comparatif catégories réussi
 Run 50837276135, job 156899853673 succès. Actif comparé : Ispagnac 6723 -> 6717 (+7/-13), Jalberterie 9112 -> 8816 (+69/-365), Savignac 5575 -> 5575 (+0/-0). 14 groupes non exclusifs. Restaurants taxonomie : Jalberterie 972 (632 avec médias), Ispagnac 573 (334), Savignac 859 (449). Vérifier distances des UUID retirés avant promotion ; audit photos et correction quotidienne restent ouverts. Rapport comparison-categories conservé 30 jours. Aucune promotion.
+
+
+### 21/12/2026 — Audit retraits et médias historiques
+Workflow `.github/workflows/audit-retraits-medias.yml` commit c8f7b55a4156d7b876dfa7594ec3dee21c245ebb. Compare distances Haversine des UUID retirés aux centres validés, archive les entrées médias historiques absentes (comparaison JSON, pas encore dédoublonnage URL), inventorie fiches sans médias. Aucun téléchargement image ni promotion. Résultats à vérifier avant campagne externe.
