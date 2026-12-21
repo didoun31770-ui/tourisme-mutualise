@@ -100,3 +100,7 @@ Sylvain privilégie un audit transversal de la source mutualisée plutôt qu'une
 
 ### 21/12/2026 — Validation utilisateur des trois centres et audit central
 Sylvain confirme après comparaison cartographique avec les adresses physiques : Jalberterie 44.137673,1.897659 ; Savignac 43.488830,1.008750 ; Ispagnac 44.371538,3.534206. Rayon 60 km inchangé. Ancien centre Jalberterie 44.16,1.89 rejeté. Décision : corriger collecte et indexation centrales, y compris workflow quotidien épinglé ; auditer exhaustivité API/exports des trois territoires, puis campagne de recherche des références photos et contrôle de disponibilité/crédits. Préserver actif, staging et comparaison avant promotion. Validation géographique utilisateur acquise ; audit, correction technique et campagne non encore exécutés.
+
+
+### 21/12/2026 — Audit central lancé
+Workflow staging `.github/workflows/audit-centres-catalogue.yml` commit da10bab781b14b66d3d8348beb3d381650b9d036, run [50832545975](https://github.com/didoun31770-ui/tourisme-mutualise/actions/runs/50832545975) confirmé in_progress. Ancien pin quotidien f9ff9ba utilise aussi Ispagnac approximatif 44.37,3.535 ; staging applique trois centres validés. Collecte brute, comparaison UUID export, inventaire médias initial ; résultats non vérifiés, campagne photo approfondie et correction workflow quotidien à faire. Aucune promotion par ce workflow.
