@@ -1,0 +1,54 @@
+name: Audit comparative categories (no promotion)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-comparatif-categories.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore both catalogues
+        run: |
+          gh run download 50832545975 --name audit-centres-catalogue --dir "$RUNNER_TEMP/audit"
+          gzip -dc "$RUNNER_TEMP/audit/candidate.gz" > "$RUNNER_TEMP/new.sqlite"
+          jq '.[0:1]' snapshots/active.json > "$RUNNER_TEMP/active.json"
+          python3 tools/remote_restore.py "$RUNNER_TEMP/active.json" "$RUNNER_TEMP/old.sqlite"
+      - name: Compare all taxonomy groups and UUIDs
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,os,collections
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          def read(name,zone):
+              with sqlite3.connect((root/name).as_uri()+"?mode=ro",uri=True) as db:
+                  return {uid:(json.loads(idx),json.loads(detail)) for uid,idx,detail in db.execute("SELECT t.id,t.index_json,v.detail FROM territory t JOIN variant v USING(id,digest) WHERE t.zone=?",(zone,))}
+          def stats(rows):
+              out=collections.defaultdict(collections.Counter)
+              for idx,detail in rows.values():
+                  n=detail["normalized"]
+                  for g in set(idx.get("taxonomy",{}).get("groups") or ["non_classe"]):
+                      c=out[g];c["records"]+=1
+                      for k in ("mediaCandidates","description","phones","websites","periods","offersRaw"):
+                          c[k]+=bool(n.get(k))
+              return dict(out)
+          report={}
+          for zone in ("ispagnac","jalberterie","savignac"):
+              old,new=read("old.sqlite",zone),read("new.sqlite",zone)
+              added=new.keys()-old.keys();removed=old.keys()-new.keys()
+              report[zone]={"old":stats(old),"new":stats(new),"added":stats({k:new[k] for k in added}),"removed":stats({k:old[k] for k in removed}),"added_ids":sorted(added),"removed_ids":sorted(removed),"totals":{"old":len(old),"new":len(new),"added":len(added),"removed":len(removed)}}
+          (root/"comparison.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({z:{k:v for k,v in d.items() if not k.endswith("_ids")} for z,d in report.items()},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparison-categories
+          path: ${{ runner.temp }}/comparison.json
+          retention-days: 30
