@@ -113,3 +113,7 @@ Run 50837276135, job 156899853673 succès. Actif comparé : Ispagnac 6723 -> 671
 
 ### 21/12/2026 — Audit retraits et médias historiques
 Workflow `.github/workflows/audit-retraits-medias.yml` commit c8f7b55a4156d7b876dfa7594ec3dee21c245ebb. Compare distances Haversine des UUID retirés aux centres validés, archive les entrées médias historiques absentes (comparaison JSON, pas encore dédoublonnage URL), inventorie fiches sans médias. Aucun téléchargement image ni promotion. Résultats à vérifier avant campagne externe.
+
+
+### 21/12/2026 — Audit géographique réussi
+Run 50838646093, artifact 17455220061. Tous les retraits hors rayon 60 km selon coordonnées anciennes et nouveaux centres : Ispagnac 13, Jalberterie 365, Savignac 0 ; aucun retrait intérieur ou inconnu. Comparaison des entrées normalized.mediaCandidates des UUID communs avec actif : aucune entrée historique absente détectée. Ne couvre pas générations plus anciennes ni disponibilité HTTP. Campagne complémentaire, correction quotidienne et promotion restent ouvertes.
