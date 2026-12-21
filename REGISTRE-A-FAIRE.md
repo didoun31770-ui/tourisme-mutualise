@@ -134,3 +134,7 @@ Run 50838646093, artifact 17455220061. Tous les retraits hors rayon 60 km selon 
 
 ### 21/12/2026 — DT-PHOTO-002 : couche de liens complémentaires
 Décision utilisateur : chaque référence collectée doit être mise à disposition des applications, sans demande individuelle ni téléchargement. Création de `enrichissements/photographies.json` (commit 1c85e5af85735942f6e35b20a1f62b8cc8b9e3ed), 8 UUID, 14 URL, 13 crédits, mode external-link pour droits non établis. Contrôle structure et absence Data URI réussi. Données distinctes des snapshots. Raccordement à la publication Pages et aux clients, test navigateur et extension de collecte restent à réaliser ; aucun affichage automatique ni publication HTTP vérifiés à ce stade.
+
+
+### 21/12/2026 — Suspension campagne photographique
+Décision utilisateur : arrêter la collecte photographique complémentaire DT-PHOTO-002, conserver les acquis et les 14 liens sans lancer de nouvelle campagne. Raccordement des liens non réalisé, tâche suspendue. La collecte DATAtourisme quotidienne normale reste inchangée. Priorité à la vérification des consommateurs et des centres locaux (DT-AUDIT-004).
