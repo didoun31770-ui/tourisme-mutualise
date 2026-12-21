@@ -1,0 +1,66 @@
+name: Audit removed records and historical media (no promotion)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-retraits-medias.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore both catalogues
+        run: |
+          gh run download 50832545975 --name audit-centres-catalogue --dir "$RUNNER_TEMP/audit"
+          gzip -dc "$RUNNER_TEMP/audit/candidate.gz" > "$RUNNER_TEMP/new.sqlite"
+          jq '.[0:1]' snapshots/active.json > "$RUNNER_TEMP/active.json"
+          python3 tools/remote_restore.py "$RUNNER_TEMP/active.json" "$RUNNER_TEMP/old.sqlite"
+      - name: Audit geography and historical media
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,os,math
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          centers={"ispagnac":(44.371538,3.534206),"jalberterie":(44.137673,1.897659),"savignac":(43.48883,1.00875)}
+          def read(name,z):
+              with sqlite3.connect((root/name).as_uri()+"?mode=ro",uri=True) as db:
+                  return {u:(json.loads(i),json.loads(d)) for u,i,d in db.execute("SELECT t.id,t.index_json,v.detail FROM territory t JOIN variant v USING(id,digest) WHERE t.zone=?",(z,))}
+          def distance(p,c):
+              a,b=map(math.radians,c);x,y=map(math.radians,(p["lat"],p["lon"]))
+              return 12742*math.asin(math.sqrt(min(1,math.sin((x-a)/2)**2+math.cos(a)*math.cos(x)*math.sin((y-b)/2)**2)))
+          report={};archive={}
+          for z,c in centers.items():
+              old,new=read("old.sqlite",z),read("new.sqlite",z)
+              removed=[]
+              for u in sorted(old.keys()-new.keys()):
+                  i,d=old[u];p=i.get("location")
+                  km=distance(p,c) if p else None
+                  removed.append({"id":u,"label":i.get("label"),"km":km,"outside":km>60 if km is not None else None})
+              def media(d):
+                  return d["normalized"].get("mediaCandidates") or []
+              def key(m):
+                  return json.dumps(m,sort_keys=True,ensure_ascii=False)
+              lost={}
+              for u in old.keys()&new.keys():
+                  current={key(m) for m in media(new[u][1])}
+                  extra=[m for m in media(old[u][1]) if key(m) not in current]
+                  if extra: lost[u]=extra
+              archive[z]=lost
+              report[z]={"removed":removed,"outside":sum(r["outside"] is True for r in removed),"inside":sum(r["outside"] is False for r in removed),"unknown":sum(r["outside"] is None for r in removed),"historical_media_records":len(lost),"historical_media_entries":sum(map(len,lost.values())),"missing_media_ids":[u for u,(_,d) in new.items() if not media(d)]}
+          (root/"geography-media.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          (root/"historical-media.json").write_text(json.dumps(archive,ensure_ascii=False))
+          print(json.dumps({z:{k:v for k,v in d.items() if not isinstance(v,list)} for z,d in report.items()},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geography-media-audit
+          path: |
+            ${{ runner.temp }}/geography-media.json
+            ${{ runner.temp }}/historical-media.json
+          retention-days: 30
