@@ -96,3 +96,7 @@ Réutiliser les URL des médias DATAtourisme avec crédits visibles et respect d
 
 ### 21/12/2026 — Réorientation audit qualité DATAtourisme
 Sylvain privilégie un audit transversal de la source mutualisée plutôt qu'une campagne isolée Jalberterie. Priorité haute : auditer collecte API/pagination, centres GPS, classification restaurants, médias bruts et normalisés, intégrité SQLite/exports, actualisation et pertes. Réutiliser audits existants. JAL-LIV-030 devient dépendance de cet audit central ; vérifier ensuite filtres locaux. Lecture seule initiale, préserver générations actives et autres applications, aucune promotion avant validation et non-régression. Aucun audit exhaustif exécuté ni collecte lancée à ce jalon.
+
+
+### 21/12/2026 — Validation utilisateur des trois centres et audit central
+Sylvain confirme après comparaison cartographique avec les adresses physiques : Jalberterie 44.137673,1.897659 ; Savignac 43.488830,1.008750 ; Ispagnac 44.371538,3.534206. Rayon 60 km inchangé. Ancien centre Jalberterie 44.16,1.89 rejeté. Décision : corriger collecte et indexation centrales, y compris workflow quotidien épinglé ; auditer exhaustivité API/exports des trois territoires, puis campagne de recherche des références photos et contrôle de disponibilité/crédits. Préserver actif, staging et comparaison avant promotion. Validation géographique utilisateur acquise ; audit, correction technique et campagne non encore exécutés.
