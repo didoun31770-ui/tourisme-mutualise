@@ -1,0 +1,97 @@
+name: Archive media audit and check remaining major media hosts
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/archive-photo-audit.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PYTHONPATH: tools
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover audited catalogue and media inventory
+        run: |
+          gh run download 50832545975 --name audit-centres-catalogue --dir "$RUNNER_TEMP/candidate"
+          echo "40a590fba2c8fa33664aff7705529f54b85686fe9ba8474716b35eb1d00d757e  $RUNNER_TEMP/candidate/candidate.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/candidate/candidate.gz" > "$RUNNER_TEMP/db.sqlite"
+          gh run download 50839978312 --name shared-photo-reference-audit --dir "$RUNNER_TEMP/photo-audit"
+      - name: Probe only major previously unsampled institutional media hosts
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, time, urllib.error, urllib.request
+          from collections import Counter
+          from pathlib import Path
+          from audit_media import rows, review, url_parts, NoRedirect, write
+          p=Path(os.environ["RUNNER_TEMP"])
+          hosts={"medias.hit.enaveyron.fr","cdt48.tourinsoft.com","cdt46.media.tourinsoft.com"}
+          by_host={h:{} for h in hosts}
+          pilot=json.loads(Path("audits/enrichissement-medias/2026-12-21-pilote.json").read_text())
+          targets={(r["zone"],r["uuid"]):r for r in pilot["records"]}
+          found={}
+          for z,uid,i,d in rows(p/"db.sqlite"):
+              n=d["normalized"]
+              if (z,uid) in targets:
+                  target=targets[z,uid]
+                  assert i["label"]==target["label"],(z,uid)
+                  assert target["locality"] in {a.get("addressLocality") for a in n.get("addresses",[])},(z,uid)
+                  assert not n.get("mediaCandidates"),(z,uid)
+                  found[z,uid]={"zone":z,"uuid":uid,"label":i["label"],"locality":target["locality"],"sourceUri":d["fiche"].get("uri"),"external_source":target["sourcePage"],"photo_links":len(target["media"])}
+              for m in n.get("mediaCandidates",[]):
+                  u=url_parts(m.get("url",""))
+                  if u and u.scheme=="https" and u.port in (None,443) and u.hostname in hosts and review(m)=="candidate_with_credit_no_period_conflict":
+                      by_host[u.hostname].setdefault(m["url"],(z,uid))
+          assert set(found)==set(targets)
+          report=[]
+          for host,urls in sorted(by_host.items()):
+              for url in sorted(urls,key=lambda s:hashlib.sha256(s.encode()).hexdigest())[:8]:
+                  req=urllib.request.Request(url,method="HEAD",headers={"User-Agent":"Tourisme-mutualise-link-audit/1.0"})
+                  try:
+                      with urllib.request.build_opener(NoRedirect()).open(req,timeout=6) as response:
+                          state="image_header" if response.headers.get_content_type().startswith("image/") else "other_content_type"
+                  except urllib.error.HTTPError as e: state="http_"+str(e.code)
+                  except (OSError,ValueError): state="unconfirmed"
+                  z,uid=urls[url]
+                  report.append({"host":host,"zone":z,"uuid":uid,"url":url,"result":state})
+                  time.sleep(1)
+          out=p/"photo-audit"
+          write(out/"extra-host-probes.json",report)
+          write(out/"external-pilot-matching.json",list(found.values()))
+          write(out/"extra-host-summary.json",{"host_candidates":{h:len(v) for h,v in by_host.items()},"results":{h:dict(Counter(r["result"] for r in report if r["host"]==h)) for h in hosts},"pilot_uuid_and_locality_matches":len(found),"pilot_links":sum(len(r["media"]) for r in pilot["records"]),"notes":"Exact internal UUID label/locality and no original media checked; outside source identifier and reuse permissions still pending. No new links published."})
+          print((out/"extra-host-summary.json").read_text())
+          PY
+      - name: Preserve only metadata reports in a separate audit release
+        run: |
+          cp audits/enrichissement-medias/2026-12-21-pilote.json "$RUNNER_TEMP/photo-audit/external-pilot.json"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"photo-audit"
+          files=list(root.rglob("*"))
+          assert files and all(p.is_dir() or p.suffix==".json" for p in files)
+          for p in files:
+              if p.is_file():
+                  raw=p.read_text().lower()
+                  if "data:"+"image/" in raw or ";"+"base64," in raw: raise ValueError("Encoded media")
+          PY
+          mkdir -p "$RUNNER_TEMP/release"
+          tar -czf "$RUNNER_TEMP/release/audit-medias-2026-12-21.tar.gz" -C "$RUNNER_TEMP/photo-audit" .
+          cd "$RUNNER_TEMP/release"
+          sha256sum audit-medias-2026-12-21.tar.gz > SHA256SUMS
+          if gh release view audit-medias-2026-12-21 >/dev/null 2>&1; then
+            echo "Audit release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create audit-medias-2026-12-21 audit-medias-2026-12-21.tar.gz SHA256SUMS --target "${{ github.sha }}" --title "Audit photographique mutualise - 21/12/2026" --notes "Metadata inventory, historical references and pilot links only. No images or active catalogue change. Candidate references not approved for publication." --latest=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-media-audit-complete
+          path: ${{ runner.temp }}/photo-audit/
+          retention-days: 30
