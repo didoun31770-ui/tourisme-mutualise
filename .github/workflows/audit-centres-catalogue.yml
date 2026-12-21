@@ -1,0 +1,76 @@
+name: Audit catalogue and validated centers (staging only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-centres-catalogue.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Full collection (failure leaves active manifest unchanged)
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          test -n "$DATATOURISME_API_KEY" || { echo "::error::DATATOURISME_API_KEY missing in this repository"; exit 1; }
+          # Apply all three user-validated centers.
+          python3 - <<'PY'
+          from pathlib import Path
+          for name, old, new in [
+              ("datatourisme_collect_radius.py", '"savignac":(43.52,.98)', '"savignac":(43.48883,1.00875)'),
+              ("datatourisme_index_extended.py", '"savignac": (43.52, .98)', '"savignac": (43.48883, 1.00875)'),
+              ("datatourisme_collect_radius.py", '"ispagnac":(44.37,3.535)', '"ispagnac":(44.371538,3.534206)'),
+              ("datatourisme_index_extended.py", '"ispagnac": (44.37, 3.535)', '"ispagnac": (44.371538, 3.534206)'),
+              ("datatourisme_collect_radius.py", '"jalberterie":(44.16,1.89)', '"jalberterie":(44.137673,1.897659)'),
+              ("datatourisme_index_extended.py", '"jalberterie": (44.16, 1.89)', '"jalberterie": (44.137673, 1.897659)'),
+          ]:
+              path=Path("source/tools")/name
+              content=path.read_text()
+              assert content.count(old)==1, name
+              path.write_text(content.replace(old,new))
+          PY
+          for zone in ispagnac jalberterie savignac; do
+            python3 source/tools/datatourisme_collect_radius.py --zone "$zone" --radius 60 --output "$RUNNER_TEMP/raw"
+          done
+          python3 source/tools/datatourisme_index_extended.py --source "$RUNNER_TEMP/raw" --output "$RUNNER_TEMP/index"
+          for zone in ispagnac jalberterie savignac; do
+            python3 source/tools/datatourisme_segment.py "$RUNNER_TEMP/index/$zone"
+          done
+          python3 tools/build_staging.py "$RUNNER_TEMP/index" "$RUNNER_TEMP/candidate.sqlite" "$(git -C source rev-parse HEAD); validated-centers-2026-12-21"
+          python3 tools/export_verify.py "$RUNNER_TEMP/candidate.sqlite" "$RUNNER_TEMP/exports" "$RUNNER_TEMP/index"
+          gzip -n -c "$RUNNER_TEMP/candidate.sqlite" > "$RUNNER_TEMP/candidate.gz"
+      - name: Audit raw and exported coverage
+        run: |
+          python3 - <<'PY'
+          import json, os, sqlite3
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          report={}
+          with sqlite3.connect(root/"candidate.sqlite") as db:
+              for zone in ("ispagnac","jalberterie","savignac"):
+                  raw=json.loads((root/"raw"/(zone+".json")).read_text())["records"]
+                  ids={r["fiche"]["uuid"] for r in raw}
+                  rows=db.execute("SELECT t.id,t.index_json,v.detail FROM territory t JOIN variant v USING(id,digest) WHERE t.zone=?",(zone,)).fetchall()
+                  exported={r[0] for r in rows}
+                  report[zone]={"raw":len(ids),"exported":len(exported),"missing_ids":sorted(ids-exported),"extra_ids":sorted(exported-ids),"raw_restaurants":sum("restaurants" in r["categories"] for r in raw),"raw_with_representation":sum(bool(r["fiche"].get("hasRepresentation") or r["fiche"].get("hasMainRepresentation")) for r in raw),"export_with_media":sum(bool(json.loads(r[2]).get("mediaCandidates")) for r in rows)}
+          (root/"audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-centres-catalogue
+          path: |
+            ${{ runner.temp }}/audit.json
+            ${{ runner.temp }}/candidate.gz
+            ${{ runner.temp }}/raw/*.json
+          retention-days: 30
