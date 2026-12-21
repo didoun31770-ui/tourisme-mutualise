@@ -104,3 +104,7 @@ Sylvain confirme après comparaison cartographique avec les adresses physiques :
 
 ### 21/12/2026 — Audit central lancé
 Workflow staging `.github/workflows/audit-centres-catalogue.yml` commit da10bab781b14b66d3d8348beb3d381650b9d036, run [50832545975](https://github.com/didoun31770-ui/tourisme-mutualise/actions/runs/50832545975) confirmé in_progress. Ancien pin quotidien f9ff9ba utilise aussi Ispagnac approximatif 44.37,3.535 ; staging applique trois centres validés. Collecte brute, comparaison UUID export, inventaire médias initial ; résultats non vérifiés, campagne photo approfondie et correction workflow quotidien à faire. Aucune promotion par ce workflow.
+
+
+### 21/12/2026 — Résultats audit central 50832545975
+Succès confirmé par logs job 156883278782. Candidat artifact 17453446586 (61 232 215 octets, rétention 30 jours). Ispagnac 6717 fiches/326 restaurants/4908 avec médias/27828 références ; Jalberterie 8816/653/6334/41207 ; Savignac 5575/516/2553/22431. 21108 occurrences, 20807 UUID uniques, 89169 URL uniques, 91466 références. Aucun UUID perdu ou ajouté entre brut et SQLite, aucun conflit, aucune coordonnée ou intitulé manquant. Indicateur complémentaire export_with_media erroné (0), utiliser audit principal et corriger chemin JSON avant prochain audit. Comparaison UUID avec actif, classification restaurants, disponibilité et crédits médias, campagne complémentaire et correction quotidienne restent à réaliser. Aucune promotion.
