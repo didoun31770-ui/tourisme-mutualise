@@ -105,3 +105,7 @@ Succès confirmé par logs job 156883278782. Candidat artifact 17453446586 (61 2
 
 ### 21/12/2026 — Audit comparatif toutes catégories
 Workflow `.github/workflows/audit-comparatif-categories.yml` commit 448874247a8c2f4995f1645fa91a3542865b314d : réutilise candidat 50832545975 et restaure actif, compare UUID et groupes taxonomiques, couverture médias (normalized.mediaCandidates), descriptions, contacts, périodes, offres. Groupes non exclusifs. Pas de nouvelle collecte ni promotion. Résultats à vérifier.
+
+
+### 21/12/2026 — Comparatif catégories réussi
+Run 50837276135, job 156899853673 succès. Actif comparé : Ispagnac 6723 -> 6717 (+7/-13), Jalberterie 9112 -> 8816 (+69/-365), Savignac 5575 -> 5575 (+0/-0). 14 groupes non exclusifs. Restaurants taxonomie : Jalberterie 972 (632 avec médias), Ispagnac 573 (334), Savignac 859 (449). Vérifier distances des UUID retirés avant promotion ; audit photos et correction quotidienne restent ouverts. Rapport comparison-categories conservé 30 jours. Aucune promotion.
