@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-21",
+  "records": {
+    "502a48c5-02bf-33fc-b749-ec9508872c5e": {
+      "label": "Atelier TUFFERY",
+      "locality": "Florac Trois Rivières",
+      "zone": "ispagnac",
+      "sourcePage": "https://www.lozere-tourisme.com/patrimoine-culturel/atelier-tuffery/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/lozere/PCULAR048V50A7BH/c7ab3f518c14879e-800x520.webp",
+          "credit": "Atelier TUFFERY",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/lozere/PCULAR048V50A7BH/8bc6881729f723d9-380x250.webp",
+          "credit": "Atelier TUFFERY",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "cd487f22-495e-3848-b8c4-9c0f88cfaeda": {
+      "label": "Canoë 2000",
+      "locality": "La Malène",
+      "zone": "ispagnac",
+      "sourcePage": "https://www.lozere-tourisme.com/activite/canoe-2000/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/lozere/ASCLAR048FS000NI/32d78f73eb97bc79-380x250.webp",
+          "credit": "Hervé Leclair / aspheries.com",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/lozere/ASCLAR048FS000NI/935f1f659afddeab-380x250.webp",
+          "credit": "Canoë 2000",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/lozere/ASCLAR048FS000NI/d06a3c10789cb7bd-380x250.webp",
+          "credit": "Canoë 2000",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "8522fbdc-d31d-3d69-b1f6-516e7101b979": {
+      "label": "Circuit Cyclo n°11 : En route vers le Rouergue",
+      "locality": "Varen",
+      "zone": "jalberterie",
+      "sourcePage": "https://www.tourisme-tarnetgaronne.fr/equipement/circuit-cyclo-n11-en-route-vers-le-rouergue/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/uploads/adt_tarn_garonne/sizes/626/167-16-12914855-800x520.webp",
+          "credit": "Service inventaire du patrimoine",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "8b5c173c-c6b3-35f3-8f33-12ea9b11f8c7": {
+      "label": "Circuit Cyclo n°4 : Les Vallons de la Seye",
+      "locality": "Varen",
+      "zone": "jalberterie",
+      "sourcePage": "https://www.tourisme-tarnetgaronne.fr/equipement/circuit-cyclo-n4-les-vallons-de-la-seye/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/uploads/adt_tarn_garonne/sizes/f1d/231-52-12858599-800x520.webp",
+          "credit": "Midi-Quercy",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "ff96f50e-5475-3d03-8cb0-09741e3db11a": {
+      "label": "Office de Tourisme - Accueil de Milhars",
+      "locality": "Milhars",
+      "zone": "jalberterie",
+      "sourcePage": "https://www.la-toscane-occitane.com/commerce-service/office-de-tourisme-accueil-de-milhars/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/toscane_occitane/2995032/af8e95438853a3c0-800x520.webp",
+          "credit": "Régine Verdoja",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/toscane_occitane/2995032/636d821dcb2b9fec-380x250.webp",
+          "credit": "Régine Verdoja",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "fcbbf977-e006-33b2-93c3-eb612ac831fe": {
+      "label": "Au Canard Gourmand",
+      "locality": "Samatan",
+      "zone": "savignac",
+      "sourcePage": "https://www.tourisme-gers.com/restaurant/au-canard-gourmand/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/cdt_gers/7149617/13a42294fa578537-800x520.webp",
+          "credit": "@Au Canard Gourmand",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/cdt_gers/7149617/f9934962a7459635-380x250.webp",
+          "credit": "@Au Canard Gourmand",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        },
+        {
+          "url": "https://cdn.iris-etourism.io/media/cdt_gers/7149617/deaa344419b02c4d-380x250.webp",
+          "credit": "@Au Canard Gourmand",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "b293dfc2-e47e-305f-8465-b16e51aaeaf8": {
+      "label": "Les écuries Massiot",
+      "locality": "Samatan",
+      "zone": "savignac",
+      "sourcePage": "https://www.tourisme-gers.com/equipement/les-ecuries-massiot/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/cdt_gers/7150004/10980f6d5c46913e-800x520.webp",
+          "credit": "@Les écuries Massiot",
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    },
+    "129fc857-8d63-3de0-89db-fb2335782890": {
+      "label": "Le Goût des Hôtes",
+      "locality": "Samatan",
+      "zone": "savignac",
+      "sourcePage": "https://www.tourisme-gers.com/restaurant/le-gout-des-hotes/",
+      "links": [
+        {
+          "url": "https://cdn.iris-etourism.io/media/cdt_gers/7809404/f358bd70aec4e8d3-800x520.webp",
+          "credit": null,
+          "displayMode": "external-link",
+          "rightsVerified": false,
+          "availability": "image_opened"
+        }
+      ]
+    }
+  }
+}
