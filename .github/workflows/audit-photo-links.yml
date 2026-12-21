@@ -1,0 +1,59 @@
+name: Audit shared photo references (staging only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-photo-links.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: didoun31770-ui/ispagnac-demo
+          ref: f9ff9ba0460e95d1598913073f0d1c3c218eb964
+          path: source
+          persist-credentials: false
+      - name: Verify the shared centers on the pinned source and the actual audited candidate
+        run: |
+          python3 tools/validated_centres.py patch source
+          python3 tools/audit_media.py --self-test
+          gh run download 50832545975 --name audit-centres-catalogue --dir "$RUNNER_TEMP/audit"
+          gzip -dc "$RUNNER_TEMP/audit/candidate.gz" > "$RUNNER_TEMP/candidate.sqlite"
+          python3 tools/validated_centres.py verify "$RUNNER_TEMP/candidate.sqlite"
+          sha256sum "$RUNNER_TEMP/audit/candidate.gz"
+          python3 - <<'PY'
+          import json,os,sqlite3
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          with sqlite3.connect((p/"candidate.sqlite").as_uri()+"?mode=ro",uri=True) as db:
+              for zone in ("ispagnac","jalberterie","savignac"):
+                  records=json.loads((p/"audit/raw"/(zone+".json")).read_text())["records"]
+                  raw={r["fiche"]["uuid"] for r in records}
+                  normalized={u:json.loads(d)["normalized"].get("mediaCandidates",[]) for u,d in db.execute("SELECT t.id,v.detail FROM territory t JOIN variant v USING(id,digest) WHERE t.zone=?",(zone,))}
+                  assert len(raw)==len(records) and raw==set(normalized),zone
+                  print(zone,"raw/export UUID match",len(raw),"with normalized media",sum(bool(v) for v in normalized.values()))
+          PY
+      - name: Retrieve previous validated snapshot and historical campaign audit
+        run: |
+          jq -e '.[1:2] | select(length == 1)' snapshots/active.json > "$RUNNER_TEMP/previous.json"
+          python3 tools/remote_restore.py "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/previous.sqlite"
+          if ! gh run download 50031121569 --name savignac-catalogue-candidat --dir "$RUNNER_TEMP/historic"; then
+            echo "::warning::Earlier campaign artifact unavailable; historical audit will be partial"
+          fi
+      - name: All categories media audit and bounded HEAD sample
+        run: |
+          python3 tools/audit_media.py "$RUNNER_TEMP/candidate.sqlite" "$RUNNER_TEMP/previous.sqlite" "$RUNNER_TEMP/historic/savignac-candidat/withheld-media.json" "$RUNNER_TEMP/photo-audit"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-photo-reference-audit
+          path: ${{ runner.temp }}/photo-audit/
+          retention-days: 30
