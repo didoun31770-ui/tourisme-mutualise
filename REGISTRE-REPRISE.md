@@ -101,3 +101,7 @@ Workflow staging `.github/workflows/audit-centres-catalogue.yml` commit da10bab7
 
 ### 21/12/2026 — Résultats audit central 50832545975
 Succès confirmé par logs job 156883278782. Candidat artifact 17453446586 (61 232 215 octets, rétention 30 jours). Ispagnac 6717 fiches/326 restaurants/4908 avec médias/27828 références ; Jalberterie 8816/653/6334/41207 ; Savignac 5575/516/2553/22431. 21108 occurrences, 20807 UUID uniques, 89169 URL uniques, 91466 références. Aucun UUID perdu ou ajouté entre brut et SQLite, aucun conflit, aucune coordonnée ou intitulé manquant. Indicateur complémentaire export_with_media erroné (0), utiliser audit principal et corriger chemin JSON avant prochain audit. Comparaison UUID avec actif, classification restaurants, disponibilité et crédits médias, campagne complémentaire et correction quotidienne restent à réaliser. Aucune promotion.
+
+
+### 21/12/2026 — Audit comparatif toutes catégories
+Workflow `.github/workflows/audit-comparatif-categories.yml` commit 448874247a8c2f4995f1645fa91a3542865b314d : réutilise candidat 50832545975 et restaure actif, compare UUID et groupes taxonomiques, couverture médias (normalized.mediaCandidates), descriptions, contacts, périodes, offres. Groupes non exclusifs. Pas de nouvelle collecte ni promotion. Résultats à vérifier.
